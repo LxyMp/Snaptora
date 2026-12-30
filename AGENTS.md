@@ -45,6 +45,7 @@ swift test               # 每次提交前运行，须全部通过
 ## 协作与审查
 
 - 在独立分支开发，`main` 只经合并更新。提交信息用英文，首行概括改动。一个提交只做一件事；改动核心功能的分支单独合并，不与其他分支打包合并。
+- 本仓库是 fork：`main` 只用于同步 upstream，我们自己的改动一律在 `dev` 分支进行。
 - 同一文件族同一时刻只由一人修改：`App.swift` 与 `AppDelegate+*.swift`；`TranslationModel*.swift`；`DesignSystem.swift` 与 `SettingsComponents.swift`。开始前用 `git worktree list` 列出活跃 worktree，在各 worktree 中用 `git status --short` 与 `git diff --name-only main...HEAD` 查看正在改的文件；有人在改同一文件族时先问用户。
 - 改用户可见行为（界面、入口、设置项、快捷键、交互、默认行为）前：
   - 先列出本次改动清单，每项附用户原话为依据，用户确认后再动手。
