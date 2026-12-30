@@ -15,14 +15,7 @@ final class DocumentationIntegrityTests: XCTestCase {
             .filter { $0.lowercased().hasSuffix(".md") }
             .sorted()
             .map { docs.appendingPathComponent($0) }
-        let readmes = [
-            "README.md",
-            "README.zh-CN.md",
-            "README.zh-TW.md",
-            "README.ja.md",
-            "README.ko.md",
-            "README.es.md"
-        ].map { root.appendingPathComponent($0) }
+        let readmes = ["README.md"].map { root.appendingPathComponent($0) }
         var routes = Set<String>()
 
         for file in [entry] + readmes + documents {

@@ -185,36 +185,6 @@ final class RepositoryPolicyLintTests: XCTestCase {
         XCTAssertGreaterThan(calls, 20, "diagnostic call scanner found too few call sites; the pattern is probably stale")
     }
 
-    // MARK: - README translations
-
-    func testReadmeTranslationsShareStructureAndLocalTargets() throws {
-        let names = ["README.md", "README.zh-CN.md", "README.zh-TW.md", "README.ja.md", "README.ko.md", "README.es.md"]
-        let target = try NSRegularExpression(
-            pattern: ##"\]\((?:\./)?([A-Za-z][^):#]*)\)|(?:href|src|srcset)="(?:\./)?([A-Za-z][^"#:]*)""##)
-        func shape(_ name: String) throws -> (h2: Int, h3: Int, targets: Set<String>) {
-            let source = try String(contentsOf: Self.root.appendingPathComponent(name), encoding: .utf8)
-            let lines = source.components(separatedBy: "\n")
-            let text = source as NSString
-            var targets: Set<String> = [name]
-            for match in target.matches(in: source, range: NSRange(location: 0, length: text.length)) {
-                for group in 1...2 where match.range(at: group).location != NSNotFound {
-                    // Localized screenshots (ui-overview-zh-CN.png) stand in for the same image.
-                    let path = text.substring(with: match.range(at: group)).replacingOccurrences(
-                        of: #"-(?:zh-CN|zh-TW|ja|ko|es)(?=\.[A-Za-z]+$)"#, with: "", options: .regularExpression)
-                    targets.insert(path)
-                }
-            }
-            return (lines.filter { $0.hasPrefix("## ") }.count, lines.filter { $0.hasPrefix("### ") }.count, targets)
-        }
-        let reference = try shape(names[0])
-        for name in names.dropFirst() {
-            let other = try shape(name)
-            XCTAssertEqual(other.h2, reference.h2, "\(name) section count differs from README.md")
-            XCTAssertEqual(other.h3, reference.h3, "\(name) subsection count differs from README.md")
-            XCTAssertEqual(other.targets, reference.targets, "\(name) links or media differ from README.md")
-        }
-    }
-
     // MARK: - Lexer self-check
 
     func testSourceLayersSeparateCodeCommentsAndStrings() throws {

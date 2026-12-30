@@ -4,7 +4,7 @@
 
 [App.swift](../Sources/Seven/App.swift) 是装配根。带启动参数的共享面板进程和识别进程在此直接分流。正式主包在读取首次使用状态前，将旧偏好域复制到空的新域。随后创建 AppDelegate，装配菜单与快捷键。翻译模型、翻译浮窗、设置与历史窗口控制器均按需延迟创建；设置与历史窗口在关闭后卸载 SwiftUI 视图树并保留窗口复用，暂存架栏收起后释放面板。首次引导与图片、外部命令冷启动的优先级见[设置与服务草稿](modules/设置与服务草稿.md)。
 
-[ExternalCommand](../Sources/Seven/ExternalCommand.swift) 定义外部动作并独立解析包内注册的 URL scheme。[AppDelegate+ExternalCommands](../Sources/Seven/AppDelegate+ExternalCommands.swift) 在主 actor 将已验证的命令交给现有交互入口。无效 URL 静默忽略，动作和参数的公开约定见 [README](../README.zh-CN.md)。
+[ExternalCommand](../Sources/Seven/ExternalCommand.swift) 定义外部动作并独立解析包内注册的 URL scheme。[AppDelegate+ExternalCommands](../Sources/Seven/AppDelegate+ExternalCommands.swift) 在主 actor 将已验证的命令交给现有交互入口。无效 URL 静默忽略，动作和参数的公开约定见 [README](../README.md)。
 
 `Info.plist` 通过 `LSEnvironment` 设置 `MallocSpaceEfficient=1`，使分配器在释放内存时更积极地把空闲页标为可回收，并停用大块内存缓存。这些页不再计入应用占用，由系统决定何时收回。识别进程和共享面板进程会继承该设置。它只在经 LaunchServices 打开应用时生效，直接运行可执行文件时须自行设置同名环境变量。该设置没有公开文档，升级系统或 SDK 后须重新实测闲置内存。
 
